@@ -13,55 +13,66 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleResourceNotFound(
-            ResourceNotFoundException exception) {
+        @ExceptionHandler(ResourceNotFoundException.class)
+        public ResponseEntity<Map<String, String>> handleResourceNotFound(
+                        ResourceNotFoundException exception) {
 
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(Map.of(
-                        "error", "Not Found",
-                        "message", exception.getMessage()));
-    }
+                return ResponseEntity
+                                .status(HttpStatus.NOT_FOUND)
+                                .body(Map.of(
+                                                "error", "Not Found",
+                                                "message", exception.getMessage()));
+        }
 
-    @ExceptionHandler(ResourceAlreadyExistsException.class)
-    public ResponseEntity<Map<String, String>> handleResourceAlreadyExists(
-            ResourceAlreadyExistsException exception) {
+        @ExceptionHandler(ResourceAlreadyExistsException.class)
+        public ResponseEntity<Map<String, String>> handleResourceAlreadyExists(
+                        ResourceAlreadyExistsException exception) {
 
-        return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body(Map.of(
-                        "error", "Conflict",
-                        "message", exception.getMessage()));
-    }
+                return ResponseEntity
+                                .status(HttpStatus.CONFLICT)
+                                .body(Map.of(
+                                                "error", "Conflict",
+                                                "message", exception.getMessage()));
+        }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidationErrors(
-            MethodArgumentNotValidException exception) {
+        @ExceptionHandler(MethodArgumentNotValidException.class)
+        public ResponseEntity<Map<String, Object>> handleValidationErrors(
+                        MethodArgumentNotValidException exception) {
 
-        Map<String, String> fields = new HashMap<>();
+                Map<String, String> fields = new HashMap<>();
 
-        exception.getBindingResult()
-                .getFieldErrors()
-                .forEach(error -> fields.put(error.getField(), error.getDefaultMessage()));
+                exception.getBindingResult()
+                                .getFieldErrors()
+                                .forEach(error -> fields.put(error.getField(), error.getDefaultMessage()));
 
-        Map<String, Object> body = new HashMap<>();
-        body.put("error", "Validation failed");
-        body.put("fields", fields);
+                Map<String, Object> body = new HashMap<>();
+                body.put("error", "Validation failed");
+                body.put("fields", fields);
 
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(body);
-    }
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(body);
+        }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Map<String, String>> handleInvalidJson(
-            HttpMessageNotReadableException exception) {
+        @ExceptionHandler(HttpMessageNotReadableException.class)
+        public ResponseEntity<Map<String, String>> handleInvalidJson(
+                        HttpMessageNotReadableException exception) {
 
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(Map.of(
-                        "error", "Bad Request",
-                        "message", "JSON inválido ou dados com formato incorreto."));
-    }
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(Map.of(
+                                                "error", "Bad Request",
+                                                "message", "JSON inválido ou dados com formato incorreto."));
+        }
+
+        @ExceptionHandler(InvalidTrainingPlanException.class)
+        public ResponseEntity<Map<String, String>> handleInvalidTrainingPlan(
+                        InvalidTrainingPlanException exception) {
+
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(Map.of(
+                                                "error", "Bad Request",
+                                                "message", exception.getMessage()));
+        }
 }
