@@ -75,4 +75,18 @@ public class GlobalExceptionHandler {
                                                 "error", "Bad Request",
                                                 "message", exception.getMessage()));
         }
+
+        @ExceptionHandler(InvalidWorkoutException.class)
+        public ResponseEntity<Map<String, String>> handleInvalidWorkout(
+                        InvalidWorkoutException ex) {
+
+                Map<String, String> error = new HashMap<>();
+
+                error.put("error", "Bad Request");
+                error.put("message", ex.getMessage());
+
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(error);
+        }
 }
