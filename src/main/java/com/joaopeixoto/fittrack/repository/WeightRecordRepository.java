@@ -1,0 +1,18 @@
+package com.joaopeixoto.fittrack.repository;
+
+import com.joaopeixoto.fittrack.entity.WeightRecord;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+public interface WeightRecordRepository
+        extends JpaRepository<WeightRecord, Long> {
+
+    List<WeightRecord> findByUserIdOrderByDateDesc(Long userId);
+
+    Optional<WeightRecord> findFirstByUserIdOrderByDateDesc(Long userId);
+
+    boolean existsByUserIdAndDate(Long userId, LocalDate date);
+}

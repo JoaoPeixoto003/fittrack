@@ -89,4 +89,18 @@ public class GlobalExceptionHandler {
                                 .status(HttpStatus.BAD_REQUEST)
                                 .body(error);
         }
+
+        @ExceptionHandler(InvalidWeightRecordException.class)
+        public ResponseEntity<Map<String, String>> handleInvalidWeightRecord(
+                        InvalidWeightRecordException ex) {
+
+                Map<String, String> error = new HashMap<>();
+
+                error.put("error", "Bad Request");
+                error.put("message", ex.getMessage());
+
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(error);
+        }
 }
