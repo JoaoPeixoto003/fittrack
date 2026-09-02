@@ -184,7 +184,7 @@ public class WorkoutService {
         }
     }
 
-    private WorkoutResponse toResponse(Workout workout) {
+    public WorkoutResponse toResponse(Workout workout) {
 
         if (workout.getActivityType() == ActivityType.GYM) {
 

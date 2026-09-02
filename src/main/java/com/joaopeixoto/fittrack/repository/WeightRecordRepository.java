@@ -15,4 +15,6 @@ public interface WeightRecordRepository
     Optional<WeightRecord> findFirstByUserIdOrderByDateDesc(Long userId);
 
     boolean existsByUserIdAndDate(Long userId, LocalDate date);
+
+    List<WeightRecord> findTop2ByUserIdOrderByDateDesc(Long userId);
 }
