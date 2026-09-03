@@ -10,18 +10,23 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenApiConfig {
 
-    @Bean
-    public OpenAPI customOpenAPI() {
-        return new OpenAPI()
-                .info(new Info()
-                        .title("FitTrack API")
-                        .version("1.0")
-                        .description("API para gestão de treinos e utilizadores"))
-                .components(new Components()
-                        .addSecuritySchemes("bearerAuth",
-                                new SecurityScheme()
-                                        .type(SecurityScheme.Type.HTTP)
-                                        .scheme("bearer")
-                                        .bearerFormat("JWT")));
-    }
+        @Bean
+        public OpenAPI customOpenAPI() {
+                return new OpenAPI()
+                                .info(new Info()
+                                                .title("FitTrack API")
+                                                .version("1.0.0")
+                                                .description(
+                                                                "REST API para gestão de utilizadores, exercícios, planos de treino, "
+                                                                                +
+                                                                                "workouts, registos de peso e estatísticas. "
+                                                                                +
+                                                                                "Autenticação através de JWT."))
+                                .components(new Components()
+                                                .addSecuritySchemes("bearerAuth",
+                                                                new SecurityScheme()
+                                                                                .type(SecurityScheme.Type.HTTP)
+                                                                                .scheme("bearer")
+                                                                                .bearerFormat("JWT")));
+        }
 }

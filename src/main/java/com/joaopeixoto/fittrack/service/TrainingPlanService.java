@@ -39,7 +39,7 @@ public class TrainingPlanService {
         this.userService = userService;
     }
 
-    public TrainingPlan create(TrainingPlanRequest request) {
+    public TrainingPlanResponse create(TrainingPlanRequest request) {
 
         validateExercises(request.getExercises());
 
@@ -73,7 +73,7 @@ public class TrainingPlanService {
             }
         }
 
-        return savedPlan;
+        return toResponse(savedPlan);
     }
 
     public List<TrainingPlanResponse> findAllForAuthenticatedUser() {
@@ -100,7 +100,7 @@ public class TrainingPlanService {
     }
 
     @Transactional
-    public TrainingPlan update(Long id, TrainingPlanRequest request) {
+    public TrainingPlanResponse update(Long id, TrainingPlanRequest request) {
 
         validateExercises(request.getExercises());
 
@@ -139,7 +139,9 @@ public class TrainingPlanService {
             }
         }
 
-        return trainingPlanRepository.save(plan);
+        TrainingPlan savedPlan = trainingPlanRepository.save(plan);
+
+        return toResponse(savedPlan);
     }
 
     @Transactional

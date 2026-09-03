@@ -19,6 +19,7 @@ public class WorkoutExerciseRequest {
     @Min(1)
     private Integer exerciseOrder;
 
+    @NotNull
     @Valid
     private List<WorkoutSetRequest> sets;
 }

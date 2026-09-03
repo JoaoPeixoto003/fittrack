@@ -1,12 +1,17 @@
 package com.joaopeixoto.fittrack.exception;
 
+import com.joaopeixoto.fittrack.dto.ErrorResponse;
+import com.joaopeixoto.fittrack.dto.ValidationErrorResponse;
+import jakarta.servlet.http.HttpServletRequest;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.http.converter.HttpMessageNotReadableException;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -14,93 +19,122 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
         @ExceptionHandler(ResourceNotFoundException.class)
-        public ResponseEntity<Map<String, String>> handleResourceNotFound(
-                        ResourceNotFoundException exception) {
+        public ResponseEntity<ErrorResponse> handleResourceNotFound(
+                        ResourceNotFoundException exception,
+                        HttpServletRequest request) {
 
-                return ResponseEntity
-                                .status(HttpStatus.NOT_FOUND)
-                                .body(Map.of(
-                                                "error", "Not Found",
-                                                "message", exception.getMessage()));
+                return buildErrorResponse(
+                                HttpStatus.NOT_FOUND,
+                                exception.getMessage(),
+                                request);
         }
 
         @ExceptionHandler(ResourceAlreadyExistsException.class)
-        public ResponseEntity<Map<String, String>> handleResourceAlreadyExists(
-                        ResourceAlreadyExistsException exception) {
+        public ResponseEntity<ErrorResponse> handleResourceAlreadyExists(
+                        ResourceAlreadyExistsException exception,
+                        HttpServletRequest request) {
 
-                return ResponseEntity
-                                .status(HttpStatus.CONFLICT)
-                                .body(Map.of(
-                                                "error", "Conflict",
-                                                "message", exception.getMessage()));
+                return buildErrorResponse(
+                                HttpStatus.CONFLICT,
+                                exception.getMessage(),
+                                request);
         }
 
         @ExceptionHandler(MethodArgumentNotValidException.class)
-        public ResponseEntity<Map<String, Object>> handleValidationErrors(
-                        MethodArgumentNotValidException exception) {
+        public ResponseEntity<ValidationErrorResponse> handleValidationErrors(
+                        MethodArgumentNotValidException exception,
+                        HttpServletRequest request) {
 
                 Map<String, String> fields = new HashMap<>();
 
                 exception.getBindingResult()
                                 .getFieldErrors()
-                                .forEach(error -> fields.put(error.getField(), error.getDefaultMessage()));
+                                .forEach(error -> fields.put(
+                                                error.getField(),
+                                                error.getDefaultMessage()));
 
-                Map<String, Object> body = new HashMap<>();
-                body.put("error", "Validation failed");
-                body.put("fields", fields);
+                ValidationErrorResponse error = new ValidationErrorResponse(
+                                LocalDateTime.now(),
+                                HttpStatus.BAD_REQUEST.value(),
+                                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                                "Validation failed",
+                                request.getRequestURI(),
+                                fields);
 
                 return ResponseEntity
                                 .status(HttpStatus.BAD_REQUEST)
-                                .body(body);
+                                .body(error);
         }
 
         @ExceptionHandler(HttpMessageNotReadableException.class)
-        public ResponseEntity<Map<String, String>> handleInvalidJson(
-                        HttpMessageNotReadableException exception) {
+        public ResponseEntity<ErrorResponse> handleInvalidJson(
+                        HttpMessageNotReadableException exception,
+                        HttpServletRequest request) {
 
-                return ResponseEntity
-                                .status(HttpStatus.BAD_REQUEST)
-                                .body(Map.of(
-                                                "error", "Bad Request",
-                                                "message", "JSON inválido ou dados com formato incorreto."));
+                return buildErrorResponse(
+                                HttpStatus.BAD_REQUEST,
+                                "JSON inválido ou dados com formato incorreto.",
+                                request);
         }
 
         @ExceptionHandler(InvalidTrainingPlanException.class)
-        public ResponseEntity<Map<String, String>> handleInvalidTrainingPlan(
-                        InvalidTrainingPlanException exception) {
+        public ResponseEntity<ErrorResponse> handleInvalidTrainingPlan(
+                        InvalidTrainingPlanException exception,
+                        HttpServletRequest request) {
 
-                return ResponseEntity
-                                .status(HttpStatus.BAD_REQUEST)
-                                .body(Map.of(
-                                                "error", "Bad Request",
-                                                "message", exception.getMessage()));
+                return buildErrorResponse(
+                                HttpStatus.BAD_REQUEST,
+                                exception.getMessage(),
+                                request);
         }
 
         @ExceptionHandler(InvalidWorkoutException.class)
-        public ResponseEntity<Map<String, String>> handleInvalidWorkout(
-                        InvalidWorkoutException ex) {
+        public ResponseEntity<ErrorResponse> handleInvalidWorkout(
+                        InvalidWorkoutException exception,
+                        HttpServletRequest request) {
 
-                Map<String, String> error = new HashMap<>();
-
-                error.put("error", "Bad Request");
-                error.put("message", ex.getMessage());
-
-                return ResponseEntity
-                                .status(HttpStatus.BAD_REQUEST)
-                                .body(error);
+                return buildErrorResponse(
+                                HttpStatus.BAD_REQUEST,
+                                exception.getMessage(),
+                                request);
         }
 
         @ExceptionHandler(InvalidWeightRecordException.class)
-        public ResponseEntity<Map<String, String>> handleInvalidWeightRecord(
-                        InvalidWeightRecordException ex) {
+        public ResponseEntity<ErrorResponse> handleInvalidWeightRecord(
+                        InvalidWeightRecordException exception,
+                        HttpServletRequest request) {
 
-                Map<String, String> error = new HashMap<>();
+                return buildErrorResponse(
+                                HttpStatus.BAD_REQUEST,
+                                exception.getMessage(),
+                                request);
+        }
 
-                error.put("error", "Bad Request");
-                error.put("message", ex.getMessage());
+        private ResponseEntity<ErrorResponse> buildErrorResponse(
+                        HttpStatus status,
+                        String message,
+                        HttpServletRequest request) {
+
+                ErrorResponse error = new ErrorResponse(
+                                LocalDateTime.now(),
+                                status.value(),
+                                status.getReasonPhrase(),
+                                message,
+                                request.getRequestURI());
 
                 return ResponseEntity
-                                .status(HttpStatus.BAD_REQUEST)
+                                .status(status)
                                 .body(error);
+        }
+
+        @ExceptionHandler(Exception.class)
+        public ResponseEntity<ErrorResponse> handleGenericException(
+                        Exception exception,
+                        HttpServletRequest request) {
+
+                return buildErrorResponse(
+                                HttpStatus.INTERNAL_SERVER_ERROR,
+                                "Ocorreu um erro interno no servidor.",
+                                request);
         }
 }

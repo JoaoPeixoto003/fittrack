@@ -4,6 +4,8 @@ import com.joaopeixoto.fittrack.dto.LoginRequest;
 import com.joaopeixoto.fittrack.dto.LoginResponse;
 import com.joaopeixoto.fittrack.dto.RegisterRequest;
 import com.joaopeixoto.fittrack.entity.User;
+import com.joaopeixoto.fittrack.exception.ResourceAlreadyExistsException;
+import com.joaopeixoto.fittrack.exception.ResourceNotFoundException;
 import com.joaopeixoto.fittrack.repository.UserRepository;
 import com.joaopeixoto.fittrack.security.JwtService;
 import com.joaopeixoto.fittrack.security.Role;
@@ -38,7 +40,7 @@ public class UserService {
     public void register(RegisterRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email já registado.");
+            throw new ResourceAlreadyExistsException("Email já registado.");
         }
 
         User user = new User();
@@ -73,7 +75,7 @@ public class UserService {
         String email = authentication.getName();
 
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Utilizador autenticado não encontrado."));
     }
 }

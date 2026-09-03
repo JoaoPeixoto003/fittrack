@@ -8,7 +8,8 @@ import com.joaopeixoto.fittrack.exception.InvalidWeightRecordException;
 import com.joaopeixoto.fittrack.exception.ResourceNotFoundException;
 import com.joaopeixoto.fittrack.repository.WeightRecordRepository;
 import org.springframework.stereotype.Service;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -84,5 +85,14 @@ public class WeightRecordService {
                 record.getId(),
                 record.getWeight(),
                 record.getDate());
+    }
+
+    public Page<WeightRecordResponse> findAllForAuthenticatedUser(Pageable pageable) {
+
+        User user = userService.getAuthenticatedUser();
+
+        return weightRecordRepository
+                .findByUserIdOrderByDateDesc(user.getId(), pageable)
+                .map(this::toResponse);
     }
 }

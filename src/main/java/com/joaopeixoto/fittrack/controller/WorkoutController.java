@@ -1,15 +1,19 @@
 package com.joaopeixoto.fittrack.controller;
 
 import com.joaopeixoto.fittrack.dto.WorkoutRequest;
-import com.joaopeixoto.fittrack.entity.Workout;
+import com.joaopeixoto.fittrack.dto.WorkoutResponse;
 import com.joaopeixoto.fittrack.service.WorkoutService;
+
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+
 import jakarta.validation.Valid;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import com.joaopeixoto.fittrack.dto.WorkoutResponse;
-
-import java.util.List;
+import org.springframework.data.domain.Sort;
 
 @RestController
 @RequestMapping("/api/workouts")
@@ -24,15 +28,23 @@ public class WorkoutController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Workout create(
+    public WorkoutResponse create(
             @Valid @RequestBody WorkoutRequest request) {
 
         return workoutService.create(request);
     }
 
     @GetMapping
-    public List<WorkoutResponse> findAll() {
-        return workoutService.findAllForAuthenticatedUser();
+    public Page<WorkoutResponse> findAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by("date").descending());
+
+        return workoutService.findAllForAuthenticatedUser(pageable);
     }
 
     @GetMapping("/{id}")

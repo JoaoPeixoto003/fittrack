@@ -18,6 +18,8 @@ import com.joaopeixoto.fittrack.dto.CardioWorkoutResponse;
 import com.joaopeixoto.fittrack.dto.WorkoutExerciseResponse;
 import com.joaopeixoto.fittrack.dto.WorkoutResponse;
 import com.joaopeixoto.fittrack.dto.WorkoutSetResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.List;
@@ -49,7 +51,7 @@ public class WorkoutService {
     }
 
     @Transactional
-    public Workout create(WorkoutRequest request) {
+    public WorkoutResponse create(WorkoutRequest request) {
 
         User user = userService.getAuthenticatedUser();
 
@@ -72,7 +74,7 @@ public class WorkoutService {
             createCardioDetails(savedWorkout, request.getCardio());
         }
 
-        return savedWorkout;
+        return toResponse(savedWorkout);
     }
 
     private void validateWorkout(WorkoutRequest request) {
@@ -344,5 +346,14 @@ public class WorkoutService {
         workoutRepository.flush();
 
         workoutRepository.delete(workout);
+    }
+
+    public Page<WorkoutResponse> findAllForAuthenticatedUser(Pageable pageable) {
+
+        User user = userService.getAuthenticatedUser();
+
+        return workoutRepository
+                .findByUserIdOrderByDateDesc(user.getId(), pageable)
+                .map(this::toResponse);
     }
 }

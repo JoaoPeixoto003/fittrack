@@ -2,12 +2,15 @@ package com.joaopeixoto.fittrack.controller;
 
 import com.joaopeixoto.fittrack.dto.TrainingPlanRequest;
 import com.joaopeixoto.fittrack.dto.TrainingPlanResponse;
-import com.joaopeixoto.fittrack.entity.TrainingPlan;
 import com.joaopeixoto.fittrack.service.TrainingPlanService;
+
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+
 import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -23,7 +26,7 @@ public class TrainingPlanController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public TrainingPlan create(
+    public TrainingPlanResponse create(
             @Valid @RequestBody TrainingPlanRequest request) {
 
         return trainingPlanService.create(request);
@@ -40,7 +43,7 @@ public class TrainingPlanController {
     }
 
     @PutMapping("/{id}")
-    public TrainingPlan update(
+    public TrainingPlanResponse update(
             @PathVariable Long id,
             @Valid @RequestBody TrainingPlanRequest request) {
 
