@@ -7,6 +7,11 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import Workouts from "./pages/Workouts";
 import NewWorkout from "./pages/NewWorkout";
 import WorkoutDetails from "./pages/WorkoutDetails";
+import Exercises from "./pages/Exercises";
+import NewExercise from "./pages/NewExercise";
+import TrainingPlans from "./pages/TrainingPlans";
+import NewTrainingPlan from "./pages/NewTrainingPlan";
+import TrainingPlanDetails from "./pages/TrainingPlanDetails";
 
 function App() {
   return (
@@ -51,7 +56,51 @@ function App() {
           </ProtectedRoute>
         }
       />
-      
+
+      <Route
+        path="/exercises"
+        element={
+          <ProtectedRoute>
+            <Exercises />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/exercises/new"
+        element={
+          <ProtectedRoute>
+            <NewExercise />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/training-plans"
+        element={
+          <ProtectedRoute>
+            <TrainingPlans />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/training-plans/new"
+        element={
+          <ProtectedRoute>
+            <NewTrainingPlan />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/training-plans/:id"
+        element={
+          <ProtectedRoute>
+            <TrainingPlanDetails />
+          </ProtectedRoute>
+        }
+      />
+
     </Routes>
 
 
